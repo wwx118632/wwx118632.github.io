@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的小世界</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🍓 荔枝和梨子的小世界</h1>
+        
+        <div class="avatars">
+            <div class="avatar left">
+                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20white%20rabbit%20cartoon%20character%20with%20pink%20ears%2C%20simple%20style%2C%20clean%20background&image_size=square_hd" alt="兔子">
+            </div>
+            <div class="wave">
+                <div class="wave-line"></div>
+                <div class="wave-line"></div>
+                <div class="wave-line"></div>
+            </div>
+            <div class="avatar right">
+                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20cat%20cartoon%20character%20with%20blue%20eyes%2C%20simple%20style%2C%20clean%20background&image_size=square_hd" alt="猫咪">
+            </div>
+        </div>
+
+        <div class="love-date">
+            <p>我们相遇已经：</p>
+            <p id="days"></p>
+        </div>
+
+        <div class="features">
+            <div class="feature-item" onclick="location.href='album.html'">
+                <h3>📷 我的相册</h3>
+                <p>记录美好瞬间</p>
+            </div>
+            <div class="feature-item" onclick="location.href='messages.html'">
+                <h3>💬 想说的话</h3>
+                <p>心里话在这里</p>
+            </div>
+            <div class="feature-item" onclick="location.href='activities.html'">
+                <h3>🎯 一起做的事</h3>
+                <p>我们的故事</p>
+            </div>
+            <div class="feature-item" onclick="location.href='notes.html'">
+                <h3>📝 备忘录</h3>
+                <p>重要的事情</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

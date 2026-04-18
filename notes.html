@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>备忘录 - 荔枝和梨子的小世界</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 25%, #fad0c4 50%, #ff9a9e 75%, #ff5e8d 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 94, 141, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 154, 158, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(250, 208, 196, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .notes-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .notes-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .notes-header h1 {
+            font-size: 32px;
+            color: white;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        
+        .notes-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+        }
+        
+        .new-note-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(255, 94, 141, 0.25);
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .note-type-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .type-btn {
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 14px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .type-btn:hover {
+            background: #fff0f3;
+            color: #ff5e8d;
+        }
+        
+        .type-btn.active {
+            background: linear-gradient(135deg, #ff5e8d 0%, #ff9a9e 100%);
+            color: white;
+            border-color: #ff5e8d;
+            box-shadow: 0 4px 15px rgba(255, 94, 141, 0.3);
+        }
+        
+        .note-input-group {
+            margin-bottom: 15px;
+        }
+        
+        .note-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #ffd6e0;
+            border-radius: 16px;
+            font-size: 16px;
+            color: #5d5d5d;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #fafafa;
+        }
+        
+        .note-input:focus {
+            outline: none;
+            border-color: #ff5e8d;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 94, 141, 0.15);
+        }
+        
+        .note-input::placeholder {
+            color: #c0c0c0;
+        }
+        
+        .note-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px 20px;
+            border: 2px solid #ffd6e0;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #5d5d5d;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #fafafa;
+        }
+        
+        .note-textarea:focus {
+            outline: none;
+            border-color: #ff5e8d;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 94, 141, 0.15);
+        }
+        
+        .note-textarea::placeholder {
+            color: #c0c0c0;
+        }
+        
+        .add-note-btn {
+            background: linear-gradient(135deg, #ff5e8d 0%, #ff9a9e 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 15px rgba(255, 94, 141, 0.4);
+        }
+        
+        .add-note-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 94, 141, 0.5);
+        }
+        
+        .add-note-btn:active {
+            transform: translateY(0);
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        
+        .note-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            animation: cardFadeIn 0.6s ease;
+        }
+        
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .note-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #ff5e8d 0%, #ff9a9e 100%);
+        }
+        
+        .note-type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            background: #fff0f3;
+            color: #ff5e8d;
+        }
+        
+        .note-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .note-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+        
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f5f5f5;
+        }
+        
+        .note-date {
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .note-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .note-card:hover .note-actions {
+            opacity: 1;
+        }
+        
+        .note-action-btn {
+            background: #f5f5f5;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .note-action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .note-action-btn.edit:hover {
+            background: #e0f0ff;
+            color: #64b5f6;
+        }
+        
+        .note-action-btn.delete:hover {
+            background: #ffe0e0;
+            color: #e57373;
+        }
+        
+        .note-action-btn.view:hover {
+            background: #e0ffe0;
+            color: #81c784;
+        }
+        
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .empty-state .icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        
+        .empty-state p {
+            font-size: 18px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #f5f5f5;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-close:hover {
+            background: #ffe0e0;
+            color: #e57373;
+        }
+        
+        .modal-type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            background: #fff0f3;
+            color: #ff5e8d;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .modal-content-text {
+            font-size: 15px;
+            line-height: 1.9;
+            color: #666;
+            white-space: pre-wrap;
+        }
+        
+        .modal-footer {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f5f5f5;
+            text-align: center;
+        }
+        
+        .modal-date {
+            font-size: 13px;
+            color: #aaa;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 18px;
+            color: #ff5e8d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        @media (max-width: 768px) {
+            .notes-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .notes-container {
+                padding: 30px 15px;
+            }
+            
+            .notes-header h1 {
+                font-size: 26px;
+            }
+            
+            .new-note-section {
+                padding: 20px;
+            }
+            
+            .note-card {
+                padding: 20px;
+            }
+            
+            .note-actions {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">←</a>
+    
+    <div class="notes-container">
+        <div class="notes-header">
+            <h1>📔 小备忘录</h1>
+            <p>记录我们的点点滴滴</p>
+        </div>
+        
+        <div class="new-note-section">
+            <div class="note-type-selector">
+                <button class="type-btn active" data-type="💕 日常心情">💕 日常心情</button>
+                <button class="type-btn" data-type="🌸 生理期">🌸 生理期</button>
+                <button class="type-btn" data-type="🍰 喜欢吃什么">🍰 喜欢吃什么</button>
+                <button class="type-btn" data-type="🚫 不喜欢">🚫 不喜欢</button>
+                <button class="type-btn" data-type="💝 感动瞬间">💝 感动瞬间</button>
+                <button class="type-btn" data-type="🎂 纪念日">🎂 纪念日</button>
+                <button class="type-btn" data-type="⭐ 小愿望">⭐ 小愿望</button>
+            </div>
+            
+            <div class="note-input-group">
+                <input type="text" class="note-input" id="noteTitle" placeholder="标题（必填）">
+            </div>
+            
+            <div class="note-input-group">
+                <textarea class="note-textarea" id="noteContent" placeholder="内容（必填）"></textarea>
+            </div>
+            
+            <button class="add-note-btn" onclick="addNote()">💖 记录这一刻</button>
+        </div>
+        
+        <div class="notes-grid" id="notesGrid">
+        </div>
+    </div>
+    
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-type-badge" id="modalType"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-content-text" id="modalContent"></div>
+            <div class="modal-footer">
+                <div class="modal-date" id="modalDate"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let notes = JSON.parse(localStorage.getItem('loveNotes')) || [];
+        let currentType = '💕 日常心情';
+        let editingId = null;
+        
+        renderNotes();
+        
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentType = this.dataset.type;
+            });
+        });
+        
+        function saveNotes() {
+            localStorage.setItem('loveNotes', JSON.stringify(notes));
+        }
+        
+        function addNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (!title || !content) {
+                alert('请填写标题和内容~');
+                return;
+            }
+            
+            if (title.length > 50) {
+                alert('标题太长了，请控制在50字以内~');
+                return;
+            }
+            
+            if (content.length > 1000) {
+                alert('内容太长了，请控制在1000字以内~');
+                return;
+            }
+            
+            if (editingId !== null) {
+                const index = notes.findIndex(n => n.id === editingId);
+                if (index !== -1) {
+                    notes[index] = {
+                        ...notes[index],
+                        title,
+                        content,
+                        type: currentType,
+                        updatedAt: Date.now()
+                    };
+                }
+                editingId = null;
+            } else {
+                const note = {
+                    id: Date.now(),
+                    type: currentType,
+                    title,
+                    content,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
+                notes.unshift(note);
+            }
+            
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            
+            saveNotes();
+            renderNotes();
+        }
+        
+        function renderNotes() {
+            const grid = document.getElementById('notesGrid');
+            
+            if (notes.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><div class="icon">📔</div><p>还没有记录哦</p><p>快来写下第一篇日记吧~</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = notes.map((note, index) => `
+                <div class="note-card" style="animation-delay: ${index * 0.1}s">
+                    <span class="note-type-badge">${note.type}</span>
+                    <h3 class="note-title">${escapeHtml(note.title)}</h3>
+                    <p class="note-content">${escapeHtml(note.content.length > 80 ? note.content.substring(0, 80) + '...' : note.content)}</p>
+                    <div class="note-footer">
+                        <span class="note-date">${formatDate(note.createdAt)}</span>
+                        <div class="note-actions">
+                            <button class="note-action-btn view" onclick="viewNote(${note.id})" title="查看">👁</button>
+                            <button class="note-action-btn edit" onclick="editNote(${note.id})" title="编辑">✏️</button>
+                            <button class="note-action-btn delete" onclick="deleteNote(${note.id})" title="删除">🗑</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function viewNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            
+            document.getElementById('modalType').textContent = note.type;
+            document.getElementById('modalTitle').textContent = note.title;
+            document.getElementById('modalContent').textContent = note.content;
+            document.getElementById('modalDate').textContent = formatDate(note.createdAt);
+            document.getElementById('viewModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+        
+        function editNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            
+            editingId = id;
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === note.type) {
+                    btn.classList.add('active');
+                    currentType = note.type;
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function deleteNote(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+            
+            notes = notes.filter(n => n.id !== id);
+            saveNotes();
+            renderNotes();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const hour = date.getHours().toString().padStart(2, '0');
+            const minute = date.getMinutes().toString().padStart(2, '0');
+            return `${year}.${month}.${day} ${hour}:${minute}`;
+        }
+        
+        document.getElementById('viewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
